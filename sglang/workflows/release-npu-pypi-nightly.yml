@@ -1,0 +1,47 @@
+name: Release PyPI Nightly Wheels (NPU)
+
+on:
+  schedule:
+    - cron: '0 18 * * *'
+
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: 'Specific commit SHA to build (leave empty for latest)'
+        required: false
+        type: string
+
+jobs:
+  build-nightly-wheel:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: |
+          python3 -m pip install \
+            "setuptools>=61.0" \
+            "setuptools-scm>=8.0" \
+            wheel build
+
+      - name: Build NPU wheel
+        run: |
+          # 按脚本实际路径调整
+          bash scripts/release/build_npu_whl.sh ./dist_npu
+
+      - name: Upload wheel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-wheel-npu
+          path: dist_npu/*.whl
+          retention-days: 7

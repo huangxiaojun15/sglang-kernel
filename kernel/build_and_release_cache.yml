@@ -50,6 +50,28 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Compute DeepEP cache key
+        id: deepep-cache-key
+        run: bash scripts/deepep_cache_key.sh >> "${GITHUB_OUTPUT}"
+
+      - name: Restore DeepEP wheel cache
+        id: deepep-wheel-cache
+        uses: actions/cache@v4
+        with:
+          path: .ci-cache/deepep-wheel
+          key: deepep-wheel-v1-${{ runner.os }}-${{ matrix.arch }}-${{ matrix.npu_hardware }}-cann${{ matrix.cann_version }}-image${{ matrix.image_version }}-py3.12-${{ steps.deepep-cache-key.outputs.hash }}
+
+      - name: Restore DeepEP ccache
+        if: |
+          matrix.npu_hardware == '950' &&
+          steps.deepep-wheel-cache.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: .ci-cache/ccache
+          key: deepep-ccache-v1-${{ runner.os }}-${{ matrix.arch }}-${{ matrix.npu_hardware }}-cann${{ matrix.cann_version }}-image${{ matrix.image_version }}-py3.12-${{ github.sha }}
+          restore-keys: |
+            deepep-ccache-v1-${{ runner.os }}-${{ matrix.arch }}-${{ matrix.npu_hardware }}-cann${{ matrix.cann_version }}-image${{ matrix.image_version }}-py3.12-
+
       - name: Install dependency
         run: |
           bash scripts/npu_ci_install_dependency.sh \
@@ -70,20 +92,60 @@ jobs:
           "
 
       - name: Build DeepEP for a3
-        if: matrix.npu_hardware == 'a3'
+        if: |
+          matrix.npu_hardware == 'a3' &&
+          steps.deepep-wheel-cache.outputs.cache-hit != 'true'
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ci-cache/ccache
+          CCACHE_BASEDIR: ${{ github.workspace }}
         run: |
           env -i PATH="${PATH}" bash --login -c "
+            export CCACHE_DIR=${CCACHE_DIR} &&
+            export CCACHE_BASEDIR=${CCACHE_BASEDIR} &&
             export LD_LIBRARY_PATH=${ASCEND_HOME_PATH}/runtime/lib64/stub:${LD_LIBRARY_PATH} &&
             ./build.sh -a deepep
           "
 
       - name: Build DeepEP for 950
-        if: matrix.npu_hardware == '950'
+        if: |
+          matrix.npu_hardware == '950' &&
+          steps.deepep-wheel-cache.outputs.cache-hit != 'true'
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ci-cache/ccache
+          CCACHE_BASEDIR: ${{ github.workspace }}
         run: |
           env -i PATH="${PATH}" bash --login -c "
+            export CCACHE_DIR=${CCACHE_DIR} &&
+            export CCACHE_BASEDIR=${CCACHE_BASEDIR} &&
             export LD_LIBRARY_PATH=${ASCEND_HOME_PATH}/runtime/lib64/stub:${LD_LIBRARY_PATH} &&
             ./build.sh -a deepep Ascend950
           "
+
+      - name: Stage DeepEP wheel cache
+        env:
+          WHEEL_CACHE_DIR: ${{ github.workspace }}/.ci-cache/deepep-wheel
+          WHEEL_CACHE_HIT: ${{ steps.deepep-wheel-cache.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          mkdir -p "${WHEEL_CACHE_DIR}" output
+
+          if [[ "${WHEEL_CACHE_HIT}" == "true" ]]; then
+            shopt -s nullglob
+            wheels=("${WHEEL_CACHE_DIR}"/deep_ep*.whl)
+            if (( ${#wheels[@]} == 0 )); then
+              echo "DeepEP wheel cache hit, but no wheel was restored" >&2
+              exit 1
+            fi
+            cp -v "${wheels[@]}" output/
+          else
+            shopt -s nullglob
+            wheels=(output/deep_ep*.whl)
+            if (( ${#wheels[@]} == 0 )); then
+              echo "DeepEP build completed without producing a wheel" >&2
+              exit 1
+            fi
+            cp -v "${wheels[@]}" "${WHEEL_CACHE_DIR}/"
+          fi
 
       - name: Pack other packages
         env:
@@ -98,6 +160,7 @@ jobs:
               awk -F'.' '{print $1$2}'
           )"
 
+          # Git tag 允许包含 /，替换后可以作为安全的文件名。
           SAFE_RELEASE_TAG="${RELEASE_TAG//\//-}"
 
           PACKAGE_NAME="attentions-torch-memory-saver-deepep-${SAFE_RELEASE_TAG}-torch${TORCH_VERSION}-py${PYTHON_VERSION}-cann${{ matrix.cann_version }}-${{ matrix.npu_hardware }}-${{ matrix.arch }}.zip"
