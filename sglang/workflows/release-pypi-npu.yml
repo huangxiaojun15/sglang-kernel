@@ -1,0 +1,73 @@
+name: Release PyPI Nightly Wheels (NPU)
+
+on:
+  schedule:
+    - cron: '0 18 * * *'
+
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: 'Specific commit SHA to build (leave empty for latest)'
+        required: false
+        type: string
+
+jobs:
+  build-nightly-wheel:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: |
+          python3 -m pip install \
+            "setuptools>=61.0" \
+            "setuptools-scm>=8.0" \
+            wheel build
+
+      - name: Build NPU wheel
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+          SGLANG_BUILD_RUST_EXTS: "none"
+        run: |
+          cp python/pyproject_npu.toml python/pyproject.toml
+
+          BUILD_DATE="$(date -u +%Y%m%d)"
+          export SETUPTOOLS_SCM_PRETEND_VERSION="0.1.0.dev${BUILD_DATE}"
+
+          python -m build --wheel --no-isolation --outdir /tmp python
+
+      - name: Upload wheel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-wheel-npu
+          path: /tmp/*.whl
+          retention-days: 7
+
+  publish-to-pypi:
+    needs: build-nightly-wheel
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+
+    steps:
+      - name: Download wheel artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: nightly-wheel-npu
+          path: dist/
+
+      - name: Publish wheel to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/
