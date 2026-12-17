@@ -44,30 +44,23 @@ jobs:
           BUILD_DATE="$(date -u +%Y%m%d)"
           export SETUPTOOLS_SCM_PRETEND_VERSION="0.1.0.dev${BUILD_DATE}"
 
-          python -m build --wheel --no-isolation --outdir /tmp python
+          mkdir -p /tmp/dist
+          python -m build --wheel --no-isolation --outdir /tmp/dist python
 
       - name: Upload wheel artifact
         uses: actions/upload-artifact@v4
         with:
           name: nightly-wheel-npu
-          path: /tmp/*.whl
+          path: /tmp/dist/*.whl
           retention-days: 7
 
-  publish-to-pypi:
-    needs: build-nightly-wheel
-    runs-on: ubuntu-24.04
-    environment: pypi
-    permissions:
-      id-token: write
-
-    steps:
-      - name: Download wheel artifact
-        uses: actions/download-artifact@v4
+      - name: Upload Wheel to OBS
+        uses: huaweicloud/obs-helper@v1.0.0
         with:
-          name: nightly-wheel-npu
-          path: dist/
-
-      - name: Publish wheel to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          packages-dir: dist/
+          access_key: ${{ secrets.ACCESSKEY }}
+          secret_key: ${{ secrets.SECRETACCESSKEY }}
+          region: cn-north-4
+          bucket_name: ascend-triton-open
+          local_file_path: /tmp/dist/
+          obs_file_path: sglang/pypi/packages/
+          operation_type: upload
