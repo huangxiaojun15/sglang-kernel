@@ -7,7 +7,7 @@ on:
         description: 'CANN 安装包版本，如 9.3.0.P252'
         required: true
         type: string
-        default: '9.3.0.P252'
+        default: 'CANN%209.3.0.P252'
       tag_suffix:
         description: 'tag后缀，如 B021, release20260810'
         required: false
