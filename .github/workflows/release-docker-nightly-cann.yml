@@ -94,7 +94,7 @@ jobs:
           provenance: false
           sbom: false
           build-args: |
-            CANN_DOWNLOAD_BASE=${{ env.CANN_DOWNLOAD_ROOT }}/CANN%20${{ inputs.cann_version }}
+            CANN_DOWNLOAD_BASE=${{ env.CANN_DOWNLOAD_ROOT }}/CANN ${{ inputs.cann_version }}
             CANN_VERSION=${{ inputs.cann_version }}
             CANN_INSTALL_DIR=cann-${{ inputs.cann_version }}
             CANN_OPS_PACKAGE=${{ matrix.ops_package }}
