@@ -16,7 +16,7 @@ on:
 
 env:
   IMAGE: quay.io/huangxiaojun/cann
-  CANN_DOWNLOAD_ROOT: https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN
+  CANN_DOWNLOAD_ROOT: https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com
 
 jobs:
   build:
@@ -94,7 +94,7 @@ jobs:
           provenance: false
           sbom: false
           build-args: |
-            CANN_DOWNLOAD_BASE=${{ env.CANN_DOWNLOAD_ROOT }}/CANN ${{ inputs.cann_version }}
+            CANN_DOWNLOAD_BASE=${{ env.CANN_DOWNLOAD_ROOT }}/CANN%20${{ inputs.cann_version }}
             CANN_VERSION=${{ inputs.cann_version }}
             CANN_INSTALL_DIR=cann-${{ inputs.cann_version }}
             CANN_OPS_PACKAGE=${{ matrix.ops_package }}
