@@ -6,15 +6,13 @@ export DEBIAN_FRONTEND="noninteractive"
 export PIP_INSTALL="python3 -m pip install --no-cache-dir"
 export UV_PIP_INSTALL="uv pip install"
 
+
 ### Dependency Versions
+# Torch、torchvision 和 torchaudio 根据 CANN 版本自动选择
 CANN_VERSION=""
 TORCH_VERSION=""
 TORCHVISION_VERSION=""
 TORCHAUDIO_VERSION=""
-TORCH_NPU_VERSION=""
-
-# Ascend PyPI 源
-TORCH_NPU_INDEX_URL="https://ascend.devcloud.huaweicloud.com/pypi/simple/"
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -35,13 +33,13 @@ case "${CANN_VERSION}" in
         TORCH_VERSION="2.13.0"
         TORCHVISION_VERSION="0.28.0"
         TORCHAUDIO_VERSION="2.11.0"
-        TORCH_NPU_VERSION="2.13.0"
+        TORCH_NPU_URL="https://gitcode.com/Ascend/pytorch/releases/download/v26.2.0-pytorch2.13.0/torch_npu-2.13.0-cp312-cp312-manylinux_2_28_${ARCHITECT}.whl"
         ;;
     "9.3.0")
-        TORCH_VERSION="2.14.0"
-        TORCHVISION_VERSION="0.29.0"
-        TORCHAUDIO_VERSION="2.11.1"
-        TORCH_NPU_VERSION="2.14.0"
+        TORCH_VERSION="2.13.0"
+        TORCHVISION_VERSION="0.28.0"
+        TORCHAUDIO_VERSION="2.11.0"
+        TORCH_NPU_URL="https://mirrors.huaweicloud.com/ascend/repos/pypi/nightly/torch-npu/torch_npu-2.13.0.post1+dev20261216-cp312-cp312-manylinux_2_28_x86_64.whl"
         ;;
     *)
         echo "Unsupported CANN version: ${CANN_VERSION}"
@@ -95,6 +93,7 @@ ${UV_PIP_INSTALL} \
     attrs \
     psutil
 
+
 ### Install PyTorch
 ## torch
 ${UV_PIP_INSTALL} \
@@ -105,9 +104,9 @@ ${UV_PIP_INSTALL} \
     --extra-index-url "${PYPI_CACHE_URL:-https://pypi.org/simple/}"
 
 ## torch_npu
-# 从 Ascend PyPI 自动选择与 Python 版本和当前架构匹配的 wheel。
-${PIP_INSTALL} "torch-npu==${TORCH_NPU_VERSION}" \
-    --index-url "${TORCH_NPU_INDEX_URL}"
+# GitCode 不支持通过 uv 下载
+${PIP_INSTALL} "${TORCH_NPU_URL}"
+
 
 ### Verify installed torch version
 ACTUAL_TORCH_VERSION="$(
