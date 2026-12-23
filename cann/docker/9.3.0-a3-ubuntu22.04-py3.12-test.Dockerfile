@@ -189,9 +189,9 @@ RUN \
     echo "source ${CANN_NNAL_ENV_FILE}" >> ~/.bashrc
 
 RUN \
-    mkdir /usr/local/obsutil
-    wget --no-verbose https://obs-community.obs.cn-north-1.myhuaweicloud.com/obsutil/current/obsutil_linux_$(TARGETARCH).tar.gz
-    tar -zxvf obsutil_linux_$(TARGETARCH).tar.gz -C /usr/local/obsutil/
+    mkdir /usr/local/obsutil && \
+    wget --no-verbose https://obs-community.obs.cn-north-1.myhuaweicloud.com/obsutil/current/obsutil_linux_$(TARGETARCH).tar.gz && \
+    tar -zxvf obsutil_linux_$(TARGETARCH).tar.gz -C /usr/local/obsutil/ && \
     ln -sf "$(ls -d /usr/local/obsutil/obsutil_linux_$(TARGETARCH)_* | sort -V | tail -n1)/obsutil" /usr/local/bin/obsutil
 
 ENTRYPOINT ["/bin/bash", "-c", "\
