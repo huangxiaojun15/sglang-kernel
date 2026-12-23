@@ -23,7 +23,7 @@ RUN set -eux; \
     esac; \
     mkdir -p /usr/local/obsutil; \
     wget -q -O /tmp/obsutil.tar.gz \
-        "${OBSUTIL_BASE_URL}/obsutil_linux_${obs_arch}.tar.gz"; \
+        "https://obs-community.obs.cn-north-1.myhuaweicloud.com/obsutil/current//obsutil_linux_${obs_arch}.tar.gz"; \
     tar -xzf /tmp/obsutil.tar.gz -C /usr/local/obsutil; \
     obsutil_bin="$(find /usr/local/obsutil -type f -name obsutil -print -quit)"; \
     test -x "$obsutil_bin"; \
