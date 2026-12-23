@@ -108,6 +108,7 @@ RUN . /usr/local/Ascend/ascend-toolkit/set_env.sh && \
 FROM ${BASE_IMAGE} AS official-ubuntu
 
 ARG TARGETPLATFORM
+ARG TARGETARCH
 
 # Python Environment variables
 ENV PATH=/usr/local/python3.12.16/bin:${PATH}
@@ -194,7 +195,7 @@ RUN if [ "${TARGETPLATFORM}" = "linux/arm64" ]; then \
 
 COPY --from=cann-installer /usr/local/python3.12.16 /usr/local/python3.12.16
 COPY --from=cann-installer /usr/local/Ascend /usr/local/Ascend
-COPY --from=cann-installer /etc/Ascend /etc/Ascend
+COPY --from=cann-installer /etc/Ascend /etc/Ascend  
 
 # Note: Set environment variables
 RUN \
@@ -207,6 +208,12 @@ RUN \
     echo "source ${CANN_BISHENG_ENV_FILE}" >> ~/.bashrc && \
     echo "source ${CANN_NNAL_ENV_FILE}" >> /etc/profile && \
     echo "source ${CANN_NNAL_ENV_FILE}" >> ~/.bashrc
+
+RUN \
+    mkdir /usr/local/obsutil
+    wget --no-verbose https://obs-community.obs.cn-north-1.myhuaweicloud.com/obsutil/current/obsutil_linux_$(TARGETARCH).tar.gz
+    tar -zxvf obsutil_linux_$(TARGETARCH).tar.gz -C /usr/local/obsutil/
+    ln -sf "$(ls -d /usr/local/obsutil/obsutil_linux_$(TARGETARCH)_* | sort -V | tail -n1)/obsutil" /usr/local/bin/obsutil
 
 ENTRYPOINT ["/bin/bash", "-c", "\
     source /usr/local/Ascend/ascend-toolkit/set_env.sh && \

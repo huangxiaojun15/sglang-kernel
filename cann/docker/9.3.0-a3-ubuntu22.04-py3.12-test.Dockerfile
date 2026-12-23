@@ -188,6 +188,12 @@ RUN \
     echo "source ${CANN_NNAL_ENV_FILE}" >> /etc/profile && \
     echo "source ${CANN_NNAL_ENV_FILE}" >> ~/.bashrc
 
+RUN \
+    mkdir /usr/local/obsutil
+    wget --no-verbose https://obs-community.obs.cn-north-1.myhuaweicloud.com/obsutil/current/obsutil_linux_$(TARGETARCH).tar.gz
+    tar -zxvf obsutil_linux_$(TARGETARCH).tar.gz -C /usr/local/obsutil/
+    ln -sf "$(ls -d /usr/local/obsutil/obsutil_linux_$(TARGETARCH)_* | sort -V | tail -n1)/obsutil" /usr/local/bin/obsutil
+
 ENTRYPOINT ["/bin/bash", "-c", "\
     source /usr/local/Ascend/ascend-toolkit/set_env.sh && \
     source \"${ASCEND_TOOLKIT_HOME}/share/info/ascendnpu-ir/bin/set_env.sh\" && \
