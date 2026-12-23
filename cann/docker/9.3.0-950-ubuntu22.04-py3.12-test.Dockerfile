@@ -81,9 +81,9 @@ RUN : "${CANN_DOWNLOAD_BASE:?CANN_DOWNLOAD_BASE is required}" && \
         "linux/arm64") echo "aarch64" ;; \
         *) echo "Unsupported TARGETPLATFORM: ${TARGETPLATFORM}" && exit 1 ;; \
     esac) && \
-    CANN_TOOLKIT_URL="${CANN_DOWNLOAD_BASE}/Ascend-cann-toolkit_9.3.0_linux-${ARCH}.run" && \
-    CANN_OPS_URL="${CANN_DOWNLOAD_BASE}/${CANN_OPS_PACKAGE}_9.3.0_linux-${ARCH}.run" && \
-    CANN_NNAL_URL="${CANN_DOWNLOAD_BASE}/Ascend-cann-nnal_9.3.0_linux-${ARCH}.run" && \
+    CANN_TOOLKIT_URL="${CANN_DOWNLOAD_BASE}/${ARCH}-linux/Ascend-cann-toolkit_9.3.0_linux-${ARCH}.run" && \
+    CANN_OPS_URL="${CANN_DOWNLOAD_BASE}/${ARCH}-linux/${CANN_OPS_PACKAGE}_9.3.0_linux-${ARCH}.run" && \
+    CANN_NNAL_URL="${CANN_DOWNLOAD_BASE}/${ARCH}-linux/Ascend-cann-nnal_9.3.0_linux-${ARCH}.run" && \
     wget --tries=3 --timeout=60 "${CANN_TOOLKIT_URL}" -O ~/Ascend-cann-toolkit.run && \
     wget --tries=3 --timeout=60 "${CANN_OPS_URL}" -O ~/Ascend-cann-ops.run && \
     wget --tries=3 --timeout=60 "${CANN_NNAL_URL}" -O ~/Ascend-cann-nnal.run
