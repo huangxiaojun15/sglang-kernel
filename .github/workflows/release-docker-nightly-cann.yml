@@ -11,7 +11,7 @@ on:
 
 env:
   IMAGE: quay.io/huangxiaojun/cann
-  CANN_DOWNLOAD_ROOT: https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com/version_combo_snapshot/9.3.0/latest/run/$(arch)-linux
+  CANN_DOWNLOAD_ROOT: https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com/version_combo_snapshot/9.3.0/latest/run
 
 jobs:
   build:

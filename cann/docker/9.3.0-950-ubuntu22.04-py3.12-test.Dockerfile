@@ -46,7 +46,6 @@ FROM python-installer AS cann-installer
 
 ARG TARGETPLATFORM
 ARG CANN_DOWNLOAD_BASE
-ARG CANN_VERSION
 ARG CANN_OPS_PACKAGE
 
 RUN apt-get update && apt-get install --no-install-recommends -y \
