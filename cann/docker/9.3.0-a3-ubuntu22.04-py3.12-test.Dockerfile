@@ -107,6 +107,7 @@ RUN . /usr/local/Ascend/ascend-toolkit/set_env.sh && \
 # Stage 3: Copy results from previous stages
 FROM ${BASE_IMAGE} AS official-ubuntu
 
+ARG TARGETARCH
 # Python Environment variables
 ENV PATH=/usr/local/python3.12.16/bin:${PATH}
 ENV LD_LIBRARY_PATH=/usr/local/python3.12.16/lib:${LD_LIBRARY_PATH}
