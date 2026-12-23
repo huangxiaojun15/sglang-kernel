@@ -83,9 +83,9 @@ RUN : "${CANN_DOWNLOAD_BASE:?CANN_DOWNLOAD_BASE is required}" && \
         "linux/arm64") echo "aarch64" ;; \
         *) echo "Unsupported TARGETPLATFORM: ${TARGETPLATFORM}" && exit 1 ;; \
     esac) && \
-    CANN_TOOLKIT_URL="${CANN_DOWNLOAD_BASE}/Ascend-cann-toolkit_${CANN_VERSION}_linux-${ARCH}.run" && \
-    CANN_OPS_URL="${CANN_DOWNLOAD_BASE}/${CANN_OPS_PACKAGE}_${CANN_VERSION}_linux-${ARCH}.run" && \
-    CANN_NNAL_URL="${CANN_DOWNLOAD_BASE}/Ascend-cann-nnal_${CANN_VERSION}_linux-${ARCH}.run" && \
+    CANN_TOOLKIT_URL="${CANN_DOWNLOAD_BASE}/Ascend-cann-toolkit_9.3.0_linux-${ARCH}.run" && \
+    CANN_OPS_URL="${CANN_DOWNLOAD_BASE}/${CANN_OPS_PACKAGE}_9.3.0_linux-${ARCH}.run" && \
+    CANN_NNAL_URL="${CANN_DOWNLOAD_BASE}/Ascend-cann-nnal_9.3.0_linux-${ARCH}.run" && \
     wget --tries=3 --timeout=60 "${CANN_TOOLKIT_URL}" -O ~/Ascend-cann-toolkit.run && \
     wget --tries=3 --timeout=60 "${CANN_OPS_URL}" -O ~/Ascend-cann-ops.run && \
     wget --tries=3 --timeout=60 "${CANN_NNAL_URL}" -O ~/Ascend-cann-nnal.run
@@ -109,15 +109,12 @@ RUN . /usr/local/Ascend/ascend-toolkit/set_env.sh && \
 # Stage 3: Copy results from previous stages
 FROM ${BASE_IMAGE} AS official-ubuntu
 
-ARG CANN_INSTALL_DIR
-RUN : "${CANN_INSTALL_DIR:?CANN_INSTALL_DIR is required}"
-
 # Python Environment variables
 ENV PATH=/usr/local/python3.12.16/bin:${PATH}
 ENV LD_LIBRARY_PATH=/usr/local/python3.12.16/lib:${LD_LIBRARY_PATH}
 
 # Note: Toolkit Environment variables, obtained from /usr/local/Ascend/ascend-toolkit/set_env.sh
-ENV ASCEND_TOOLKIT_HOME=/usr/local/Ascend/${CANN_INSTALL_DIR}
+ENV ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.3.0
 ENV ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest
 
 ENV PYTHONPATH=${ASCEND_TOOLKIT_HOME}/python/site-packages:${ASCEND_TOOLKIT_HOME}/opp/built-in/op_impl/ai_core/tbe:$PYTHONPATH

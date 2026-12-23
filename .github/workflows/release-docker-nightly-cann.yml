@@ -7,7 +7,7 @@ on:
         description: 'CANN 安装包版本，如 9.3.0.P252'
         required: true
         type: string
-        default: '9.3.0.P250'
+        default: '9.3.0.1223'
       tag_suffix:
         description: 'tag后缀，如 B021, release20260810'
         required: false
@@ -16,7 +16,7 @@ on:
 
 env:
   IMAGE: quay.io/huangxiaojun/cann
-  CANN_DOWNLOAD_ROOT: https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com
+  CANN_DOWNLOAD_ROOT: https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com/version_combo_snapshot/9.3.0/latest/run/$(arch)-linux
 
 jobs:
   build:
@@ -94,9 +94,7 @@ jobs:
           provenance: false
           sbom: false
           build-args: |
-            CANN_DOWNLOAD_BASE=${{ env.CANN_DOWNLOAD_ROOT }}/CANN%20${{ inputs.cann_version }}
-            CANN_VERSION=${{ inputs.cann_version }}
-            CANN_INSTALL_DIR=cann-${{ inputs.cann_version }}
+            CANN_DOWNLOAD_BASE=${{ env.CANN_DOWNLOAD_ROOT }}
             CANN_OPS_PACKAGE=${{ matrix.ops_package }}
 
   merge:
