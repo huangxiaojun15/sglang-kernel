@@ -60,7 +60,7 @@ jobs:
 
       - name: Generate full image tag
         run: |
-          echo "FULL_TAG=9.3.0-${{ matrix.device_type }}--ubuntu22.04-py3.12-${{ github.event.inputs.tag_suffix || 'nightly' }}-${{ matrix.platform }}" >> $GITHUB_ENV
+          echo "FULL_TAG=9.3.0-${{ matrix.device_type }}-ubuntu22.04-py3.12-${{ github.event.inputs.tag_suffix || 'nightly' }}-${{ matrix.platform }}" >> $GITHUB_ENV
 
       - name: Docker meta
         id: meta

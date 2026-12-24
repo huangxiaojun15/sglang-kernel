@@ -51,7 +51,7 @@ ARG TORCH_NPU_INDEX_URL="https://mirrors.huaweicloud.com/ascend/repos/pypi/night
 
 ARG SGLANG_TAG=main
 
-ARG SGLANG_KERNEL_NPU_TAG=2026.12.0.post9
+ARG SGLANG_KERNEL_NPU_TAG=2026.12.0.test13
 
 ARG PIP_INDEX_URL="https://pypi.org/simple/"
 ARG PIP_INSTALL="python3 -m pip install --no-cache-dir"
@@ -138,7 +138,7 @@ RUN set -eux; \
         torchaudio==${TORCHAUDIO_VERSION} \
         --index-url https://download.pytorch.org/whl/cpu \
         --extra-index-url https://pypi.org/simple/; \
-    ${PIP_INSTALL} https://mirrors.huaweicloud.com/ascend/repos/pypi/nightly/torch-npu/torch_npu-2.13.0.post1+dev20261216-cp312-cp312-manylinux_2_28_$(arch).whl
+    ${PIP_INSTALL} https://ascend-triton-open.obs.cn-north-4.myhuaweicloud.com/sglang/torch_npu/torch_npu-2.13.0.post1-cp312-cp312-manylinux_2_28_$(arch).whl
 
 ### Install MemFabric
 RUN set -eux; \
