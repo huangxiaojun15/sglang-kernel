@@ -78,19 +78,32 @@ jobs:
           password: ${{ secrets.SWR_SOUTH_2_PASSWORD }}
 
       - name: Build and push Docker image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: cann/docker/${{ matrix.dockerfile }}
-          platforms: linux/${{ matrix.platform }}
-          labels: ${{ steps.meta.outputs.labels }}
-          tags: ${{ steps.meta.outputs.tags }}
-          outputs: ${{ github.repository == 'huangxiaojun15/sglang-kernel' && 'type=registry,oci-mediatypes=false' || '' }}
-          provenance: false
-          sbom: false
-          build-args: |
-            CANN_DOWNLOAD_BASE=${{ env.CANN_DOWNLOAD_ROOT }}
-            CANN_OPS_PACKAGE=${{ matrix.ops_package }}
+        env:
+          IMAGE_TAGS: ${{ steps.meta.outputs.tags }}
+          IMAGE_LABELS: ${{ steps.meta.outputs.labels }}
+        run: |
+          build_args=(
+            --file "cann/docker/${{ matrix.dockerfile }}"
+            --platform "linux/${{ matrix.platform }}"
+            --provenance=false
+            --sbom=false
+            --build-arg "CANN_DOWNLOAD_BASE=${{ env.CANN_DOWNLOAD_ROOT }}"
+            --build-arg "CANN_OPS_PACKAGE=${{ matrix.ops_package }}"
+          )
+
+          while IFS= read -r tag; do
+            [ -z "$tag" ] || build_args+=(--tag "$tag")
+          done <<< "$IMAGE_TAGS"
+
+          while IFS= read -r label; do
+            [ -z "$label" ] || build_args+=(--label "$label")
+          done <<< "$IMAGE_LABELS"
+
+          if [ "$GITHUB_REPOSITORY" = "huangxiaojun15/sglang-kernel" ]; then
+            build_args+=(--output=type=image,push=true,oci-mediatypes=false)
+          fi
+
+          docker buildx build "${build_args[@]}" .
 
   merge:
     name: merge multi-arch manifest
