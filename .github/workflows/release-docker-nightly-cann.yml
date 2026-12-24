@@ -1,6 +1,9 @@
 name: Release Docker Images Nightly
 
 on:
+  schedule:
+    - cron: '15 22 * * *'
+
   workflow_dispatch:
     inputs:
       tag_suffix:
@@ -69,13 +72,13 @@ jobs:
           images: ${{ env.IMAGE }}
           tags: type=raw,value=${{ env.FULL_TAG }}
 
-      - name: Log into SWR
+      - name: Log into Quay.io
         uses: docker/login-action@v3
         if: ${{ github.repository == 'huangxiaojun15/sglang-kernel' }}
         with:
-          registry: swr.cn-southwest-2.myhuaweicloud.com
-          username: ${{ secrets.SWR_SOUTH_2_USERNAME }}
-          password: ${{ secrets.SWR_SOUTH_2_PASSWORD }}
+          registry: quay.io
+          username: ${{ secrets.QUAY_NAME }}
+          password: ${{ secrets.QUAY_PWD }}
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
@@ -104,13 +107,13 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Log into SWR
+      - name: Log into Quay.io
         uses: docker/login-action@v3
         if: ${{ github.repository == 'huangxiaojun15/sglang-kernel' }}
         with:
-          registry: swr.cn-southwest-2.myhuaweicloud.com
-          username: ${{ secrets.SWR_SOUTH_2_USERNAME }}
-          password: ${{ secrets.SWR_SOUTH_2_PASSWORD }}
+          registry: quay.io
+          username: ${{ secrets.QUAY_NAME }}
+          password: ${{ secrets.QUAY_PWD }}
 
       - name: Create multi-arch manifest
         env:
