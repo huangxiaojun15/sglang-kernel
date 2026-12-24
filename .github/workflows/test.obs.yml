@@ -1,0 +1,60 @@
+name: Test OBS Upload
+
+on:
+  workflow_dispatch:
+
+jobs:
+  obs-upload-test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Install obsutil
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          install_dir="${RUNNER_TEMP}/obsutil"
+          mkdir -p "${install_dir}"
+
+          curl -fsSL \
+            "https://obs-community.obs.cn-north-1.myhuaweicloud.com/obsutil/current/obsutil_linux_amd64.tar.gz" \
+            -o "${RUNNER_TEMP}/obsutil.tar.gz"
+
+          tar -xzf "${RUNNER_TEMP}/obsutil.tar.gz" -C "${install_dir}"
+
+          obsutil_bin="$(find "${install_dir}" -type f -name obsutil -print -quit)"
+          test -n "${obsutil_bin}"
+          chmod +x "${obsutil_bin}"
+          dirname "${obsutil_bin}" >> "${GITHUB_PATH}"
+
+      - name: Prepare dummy package
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          workdir="/tmp/obs-upload-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "${workdir}/output"
+
+          printf 'OBS upload smoke test: %s/%s\n' \
+            "${GITHUB_REPOSITORY}" "${GITHUB_SHA}" > "${workdir}/payload.txt"
+
+          (
+            cd "${workdir}"
+            python3 -m zipfile -c \
+              "output/obs-upload-test-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.zip" \
+              payload.txt
+          )
+
+          echo "OBS_TEST_WORKDIR=${workdir}" >> "${GITHUB_ENV}"
+
+      - name: Upload packages to OBS
+        shell: bash
+        env:
+          OBS_ACCESS_KEY: ${{ secrets.OBS_ACCESS_KEY_ID }}
+          OBS_SECRET_KEY: ${{ secrets.OBS_SECRET_ACCESS_KEY }}
+        run: |
+          cd "${OBS_TEST_WORKDIR}"
+          obsutil config -i=${OBS_ACCESS_KEY} -k=${OBS_SECRET_KEY} -e=obs.cn-southwest-2.myhuaweicloud.com
+          obsutil cp output/*.zip "obs://sglang-npu/kernel-npu/$(date +%Y%m%d)/" -f
