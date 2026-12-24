@@ -44,15 +44,15 @@ FROM quay.io/huangxiaojun/cann:$CANN_VERSION-$DEVICE_TYPE-20261218
 ARG CANN_VERSION
 ARG DEVICE_TYPE
 
-ARG PYTORCH_VERSION="2.15.0"
-ARG TORCHVISION_VERSION="0.29.2"
-ARG TORCHAUDIO_VERSION="2.11.1"
-ARG TORCH_NPU_VERSION="2.15.0"
+ARG PYTORCH_VERSION="2.13.0"
+ARG TORCHVISION_VERSION="0.28.0"
+ARG TORCHAUDIO_VERSION="2.11.0"
+ARG TORCH_NPU_VERSION="2.13.0"
 ARG TORCH_NPU_INDEX_URL="https://mirrors.huaweicloud.com/ascend/repos/pypi/nightly/"
 
 ARG SGLANG_TAG=main
 
-ARG SGLANG_KERNEL_NPU_TAG=2026.12.0.post9
+ARG SGLANG_KERNEL_NPU_TAG=2026.12.0.test13
 
 ARG CANN_SHMEM_VERSION=1.9.0
 
@@ -177,7 +177,7 @@ RUN set -eux; \
         torchaudio==${TORCHAUDIO_VERSION} \
         --index-url https://download.pytorch.org/whl/cpu \
         --extra-index-url https://pypi.org/simple/; \
-    ${PIP_INSTALL} https://mirrors.huaweicloud.com/ascend/repos/pypi/nightly/torch-npu/torch_npu-2.15.0.dev20261120-cp312-cp312-manylinux_2_28_$(arch).whl
+    ${PIP_INSTALL} https://ascend-triton-open.obs.cn-north-4.myhuaweicloud.com/sglang/torch_npu/torch_npu-2.13.0.post1-cp312-cp312-manylinux_2_28_$(arch).whl
 
 ### Install MemFabric
 RUN set -eux; \
@@ -197,6 +197,14 @@ RUN ${PIP_INSTALL} "cann-shmem==${CANN_SHMEM_VERSION}" --index-url https://ascen
 
 ## Install triton-ascend
 RUN ${PIP_INSTALL} triton-ascend==3.6.0.post3
+
+RUN if [ "${TARGETARCH}" = "arm64" ]; then \
+        ${PIP_INSTALL} \
+            https://ascend-triton-open.obs.cn-north-4.myhuaweicloud.com/sglang/deepinfer/deep_select-1.1.0%2Be90f113.20261222.63804-cp312-cp312-linux_aarch64.whl \
+            https://ascend-triton-open.obs.cn-north-4.myhuaweicloud.com/sglang/deepinfer/flash_mla-1.0.0%2Bd19c68a-cp310-abi3-linux_aarch64.whl \
+            https://ascend-triton-open.obs.cn-north-4.myhuaweicloud.com/sglang/deepinfer/sgl_deepgemm_ascend-0.1.6%2Bsgl.c9e670fb7ff9.torch2.13.0.full-cp312-cp312-linux_aarch64.whl \
+            https://ascend-triton-open.obs.cn-north-4.myhuaweicloud.com/sglang/deepinfer/tile_kernels-2.2.0-py3-none-any.whl; \
+    fi
 
 # Install SGLang
 RUN git clone https://github.com/sgl-project/sglang --branch ${SGLANG_TAG} /sgl-workspace/sglang && \
