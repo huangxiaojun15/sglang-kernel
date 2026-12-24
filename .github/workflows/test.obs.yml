@@ -6,29 +6,12 @@ on:
 jobs:
   obs-upload-test:
     runs-on: ubuntu-latest
+    container:
+      image: quay.io/huangxiaojun/cann:9.3.0-a3-ubuntu22.04-py3.12-nightly
     permissions:
       contents: read
 
     steps:
-      - name: Install obsutil
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          install_dir="${RUNNER_TEMP}/obsutil"
-          mkdir -p "${install_dir}"
-
-          curl -fsSL \
-            "https://obs-community.obs.cn-north-1.myhuaweicloud.com/obsutil/current/obsutil_linux_amd64.tar.gz" \
-            -o "${RUNNER_TEMP}/obsutil.tar.gz"
-
-          tar -xzf "${RUNNER_TEMP}/obsutil.tar.gz" -C "${install_dir}"
-
-          obsutil_bin="$(find "${install_dir}" -type f -name obsutil -print -quit)"
-          test -n "${obsutil_bin}"
-          chmod +x "${obsutil_bin}"
-          dirname "${obsutil_bin}" >> "${GITHUB_PATH}"
-
       - name: Prepare dummy package
         shell: bash
         run: |
@@ -56,5 +39,6 @@ jobs:
           OBS_SECRET_KEY: ${{ secrets.OBS_SECRET_ACCESS_KEY }}
         run: |
           cd "${OBS_TEST_WORKDIR}"
+          command -v obsutil
           obsutil config -i=${OBS_ACCESS_KEY} -k=${OBS_SECRET_KEY} -e=obs.cn-southwest-2.myhuaweicloud.com
           obsutil cp output/*.zip "obs://sglang-npu/kernel-npu/$(date +%Y%m%d)/" -f
