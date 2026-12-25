@@ -13,7 +13,7 @@ on:
         default: 'nightly'
 
 env:
-  IMAGE: swr.cn-southwest-2.myhuaweicloud.com/base_image/ascend-ci/cann/cann
+  IMAGE: quay.io/huangxiaojun/cann
   CANN_DOWNLOAD_ROOT: https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com/version_combo_snapshot/9.3.0/latest/run
 
 jobs:
