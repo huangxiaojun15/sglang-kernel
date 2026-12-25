@@ -78,7 +78,7 @@ jobs:
         with:
           registry: swr.cn-southwest-2.myhuaweicloud.com
           username: ${{ secrets.SWR_SOUTH_2_USERNAME }}
-          password: ${{ secrets.SWR_SOUTH_2_PASSWORD }
+          password: ${{ secrets.SWR_SOUTH_2_PASSWORD }}
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
@@ -113,7 +113,7 @@ jobs:
         with:
           registry: swr.cn-southwest-2.myhuaweicloud.com
           username: ${{ secrets.SWR_SOUTH_2_USERNAME }}
-          password: ${{ secrets.SWR_SOUTH_2_PASSWORD }
+          password: ${{ secrets.SWR_SOUTH_2_PASSWORD }}
 
       - name: Create multi-arch manifest
         env:
