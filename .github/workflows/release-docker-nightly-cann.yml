@@ -1,9 +1,6 @@
 name: Release Docker Images Nightly
 
 on:
-  schedule:
-    - cron: '15 22 * * *'
-
   workflow_dispatch:
     inputs:
       tag_suffix:
