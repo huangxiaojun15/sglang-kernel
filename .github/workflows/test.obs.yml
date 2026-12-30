@@ -7,7 +7,7 @@ jobs:
   obs-upload-test:
     runs-on: ubuntu-latest
     container:
-      image: quay.io/huangxiaojun/cann:9.3.0-a3-ubuntu22.04-py3.12
+      image: quay.io/huangxiaojun/cann:9.3.0-a3-ubuntu22.04-py3.12-nightly
     permissions:
       contents: read
 
