@@ -7,7 +7,7 @@ on:
         description: 'tag后缀，如 B021, release20260810'
         required: false
         type: string
-        default: 'nightly'
+        default: 'int-nightly'
 
 env:
   IMAGE: ascend-gy-4bm1ft.swr-pro.myhuaweicloud.com/base_image/ascend-ci/cann
@@ -106,7 +106,7 @@ jobs:
 
       - name: Log into SWR
         uses: docker/login-action@v3
-        if: ${{ github.repository == 'Ascend/sglang' }}
+        if: ${{ github.repository == 'huangxiaojun15/sglang-kernel' }}
         with:
           registry: ascend-gy-4bm1ft.swr-pro.myhuaweicloud.com
           username: ${{ secrets.SWR_PRO_USERNAME }}
