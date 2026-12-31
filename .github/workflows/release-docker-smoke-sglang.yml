@@ -55,7 +55,7 @@ jobs:
 
       - name: Log into SWR
         uses: docker/login-action@v3
-        if: ${{ github.repository == 'Ascend/sglang' }}
+        if: ${{ github.repository == 'huangxiaojun15/sglang-kernel' }}
         with:
           registry: ascend-gy-4bm1ft.swr-pro.myhuaweicloud.com
           username: ${{ secrets.SWR_PRO_USERNAME }}
@@ -69,7 +69,7 @@ jobs:
           platforms: linux/${{ matrix.platform }}
           labels: ${{ steps.meta.outputs.labels }}
           tags: ${{ steps.meta.outputs.tags }}
-          outputs: ${{ github.repository == 'Ascend/sglang' && 'type=registry,oci-mediatypes=false' || '' }}
+          outputs: ${{ github.repository == 'huangxiaojun15/sglang-kernel && 'type=registry,oci-mediatypes=false' || '' }}
           provenance: false
           sbom: false
           build-args: |
@@ -79,7 +79,7 @@ jobs:
   merge:
     name: merge multi-arch manifest
     needs: build
-    if: ${{ github.repository == 'Ascend/sglang' }}
+    if: ${{ github.repository == 'huangxiaojun15/sglang-kernel' }}
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -103,25 +103,3 @@ jobs:
             -t "${IMAGE}" \
             "${IMAGE}-amd64" \
             "${IMAGE}-arm64"
-
-  manifest:
-    needs: merge
-    if: ${{ github.repository == 'Ascend/sglang' }}
-    uses: ./.github/workflows/generate-image-manifest.yml
-    secrets: inherit
-    concurrency:
-      group: manifest-deploy-${{ github.workflow }}-${{ matrix.device_type }}-${{ github.event.inputs.tag_suffix || 'main' }}
-      cancel-in-progress: false
-    strategy:
-      matrix:
-        include:
-          - device_type: a3
-          - device_type: 950
-    with:
-      image: ascend-gy-4bm1ft.swr-pro.myhuaweicloud.com/base_image/ascend-ci/sglang:cann9.3.0-${{ matrix.device_type }}-${{ github.event.inputs.tag_suffix || 'main' }}
-      dockerfile: docker/npu_cann9.3.0_smoke.Dockerfile
-      build_args: |
-        CANN_VERSION=9.3.0
-        DEVICE_TYPE=${{ matrix.device_type }}
-      artifact_name: image-manifest-cann9.3.0-${{ matrix.device_type }}-${{ github.event.inputs.tag_suffix || 'main' }}
-      deploy_pages: 'true'
