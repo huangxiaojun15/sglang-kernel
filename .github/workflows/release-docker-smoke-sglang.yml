@@ -1,4 +1,4 @@
-name:  Release Docker Cann Smoke Nightly
+name:  Release Docker Sglang_smoke Nightly
 
 on:
   workflow_dispatch:
