@@ -4,7 +4,7 @@ ARG OS=ubuntu22.04
 ARG PYTHON_VERSION=py3.12
 ARG SGLANG_TAG=main
 
-FROM ascend-gy-4bm1ft.swr-pro.myhuaweicloud.com/base_image/ascend-ci/cann:$CANN_VERSION-$DEVICE_TYPE-ubuntu22.04-py3.12-nightly AS sgl-router-builder
+FROM ascend-gy-4bm1ft.swr-pro.myhuaweicloud.com/base_image/ascend-ci/cann:$CANN_VERSION-$DEVICE_TYPE-ubuntu22.04-py3.12-int-nightly AS sgl-router-builder
 
 ARG SGLANG_TAG
 
@@ -39,7 +39,7 @@ RUN git clone --depth 1 --single-branch \
     && install -Dm755 target/release/sgl-router /out/sgl-router \
     && /out/sgl-router --help >/dev/null
 
-FROM ascend-gy-4bm1ft.swr-pro.myhuaweicloud.com/base_image/ascend-ci/cann:$CANN_VERSION-$DEVICE_TYPE-ubuntu22.04-py3.12-nightly
+FROM ascend-gy-4bm1ft.swr-pro.myhuaweicloud.com/base_image/ascend-ci/cann:$CANN_VERSION-$DEVICE_TYPE-ubuntu22.04-py3.12-int-nightly
 ARG CANN_VERSION
 ARG DEVICE_TYPE
 
@@ -50,8 +50,6 @@ ARG TORCH_NPU_VERSION="2.13.0"
 ARG TORCH_NPU_INDEX_URL="https://mirrors.huaweicloud.com/ascend/repos/pypi/nightly/"
 
 ARG SGLANG_TAG=main
-
-ARG SGLANG_KERNEL_NPU_TAG=2026.12.0.post12
 
 ARG PIP_INDEX_URL="https://pypi.org/simple/"
 ARG PIP_INSTALL="python3 -m pip install --no-cache-dir"
@@ -162,42 +160,15 @@ RUN git clone https://github.com/sgl-project/sglang --branch ${SGLANG_TAG} /sgl-
     cd /sgl-workspace/sglang/python && rm -rf pyproject.toml && mv pyproject_npu.toml pyproject.toml && \
     ${PIP_INSTALL} -v -e .[all_npu]
 
-ENV ASCEND_HOME_PATH=/usr/local/Ascend/cann-${CANN_VERSION}
-
-ENV LD_LIBRARY_PATH=/usr/local/Ascend/cann-${CANN_VERSION}/lib64:/usr/local/Ascend/cann-${CANN_VERSION}/lib:/usr/local/Ascend/cann-${CANN_VERSION}/x86_64-linux/devlib/device:/usr/local/Ascend/driver/lib64:/usr/local/lib:${LD_LIBRARY_PATH}
-
-RUN set -eux; \
-    case "${TARGETARCH}" in \
-        arm64) \
-            ASCEND_ARCH="aarch64"; \
-            LIBDIR="/usr/lib/aarch64-linux-gnu"; \
-            ;; \
-        amd64) \
-            ASCEND_ARCH="x86_64"; \
-            LIBDIR="/usr/lib/x86_64-linux-gnu"; \
-            ;; \
-        *) \
-            echo "Unsupported TARGETARCH: ${TARGETARCH}" >&2; \
-            exit 1; \
-            ;; \
-    esac; \
-    install -Dm755 \
-        "/usr/local/Ascend/cann-${CANN_VERSION}/${ASCEND_ARCH}-linux/lib64/libmmpa.so" \
-        "${LIBDIR}/libmmpa.so"; \
-    ldconfig; \
-    ldconfig -p | grep libmmpa.so
-
 RUN set -eux; \
     mkdir /tmp/sgl-kernel-npu; \
     cd /tmp/sgl-kernel-npu; \
     wget \
-      "https://github.com/sgl-project/sgl-kernel-npu/releases/download/${SGLANG_KERNEL_NPU_TAG}/sgl-kernel-npu-${SGLANG_KERNEL_NPU_TAG}-torch${PYTORCH_VERSION}-py312-cann9.3.0-${DEVICE_TYPE}-$(arch).zip"; \
+      "https://sglang-npu.obs.cn-southwest-2.myhuaweicloud.com/kernel-npu/$(date +%Y%m%d)/sgl-kernel-npu-torch${PYTORCH_VERSION}-py312-cann${CANN_VERSION}-${DEVICE_TYPE}-$(arch).zip"; \
     unzip ./*.zip; \
     ${PIP_INSTALL} \
         ./sgl_kernel_npu*.whl \
         ./torch_memory_saver*.whl; \
-    cd "$(python3 -m pip show deep-ep | awk '/^Location:/ {print $2}')"; \
-    ln -sf deep_ep/deep_ep_cpp*.so; \
     cd /; \
     rm -rf /tmp/sgl-kernel-npu
 
