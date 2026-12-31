@@ -1,4 +1,4 @@
-name: Release Docker Images Nightly
+name: Release Docker Cann Smoke Nightly
 
 on:
   workflow_dispatch:
