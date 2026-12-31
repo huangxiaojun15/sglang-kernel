@@ -7,7 +7,7 @@ on:
         description: 'tag后缀，如 int-B060, ent-B060'
         required: false
         type: string
-        default: 'nightly'
+        default: 'int-nightly'
 
 jobs:
   build:
